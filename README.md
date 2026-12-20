@@ -1,5 +1,7 @@
 # Family Tree
 
+![The app showing three generations of a made-up family, with lines between relatives and colored groups](docs/screenshot.png)
+
 Build a picture of your family in your web browser, with photos, birthdays, fun facts, and lines showing how everyone is related. The app runs on your own computer, and your tree stays there.
 
 ## Download
