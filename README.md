@@ -43,5 +43,4 @@ The app remembers your tree automatically, but only in the browser you're using.
 
 To keep a backup or move your tree to another computer, click **Save**. This puts a `.json` file in your Downloads folder. Click **Open** to load it again.
 
-
 That file contains everything you've entered, including photos, so be careful where you share it.

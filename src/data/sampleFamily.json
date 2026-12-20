@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "family": {
+    "people": [
+      { "id": "rose", "name": "Rose", "gender": "female", "relationshipLabel": "Nana", "birthday": "1951-04-12", "livesIn": "Lakeside", "funFacts": "Grows giant pumpkins." },
+      { "id": "sam", "name": "Sam", "gender": "male", "relationshipLabel": "Grandpa", "birthday": "1949-09-30", "livesIn": "Lakeside", "funFacts": "Can whistle any song." },
+      { "id": "anna", "name": "Anna", "gender": "female", "relationshipLabel": "Mom", "birthday": "1984-02-18", "livesIn": "Maple Street", "funFacts": "Makes the best pancakes." },
+      { "id": "david", "name": "David", "gender": "male", "birthday": "1982-07-05", "livesIn": "Maple Street", "funFacts": "Plays the drums." },
+      { "id": "tom", "name": "Tom", "gender": "male", "birthday": "1983-11-21", "livesIn": "Hill Road", "funFacts": "Has run three marathons." },
+      { "id": "ben", "name": "Ben", "gender": "male", "birthday": "1987-06-09", "livesIn": "Harbor Town", "funFacts": "Once met a penguin." },
+      { "id": "priya", "name": "Priya", "gender": "female", "birthday": "1988-01-27", "livesIn": "Harbor Town", "funFacts": "Speaks four languages." },
+      { "id": "maya", "name": "Maya", "gender": "female", "birthday": "2012-05-14", "livesIn": "Maple Street", "funFacts": "Loves drawing dragons." },
+      { "id": "leo", "name": "Leo", "gender": "male", "birthday": "2018-08-03", "livesIn": "Maple Street", "funFacts": "Knows every dinosaur." },
+      { "id": "zoe", "name": "Zoe", "gender": "female", "birthday": "2011-12-01", "livesIn": "Maple Street", "funFacts": "Is learning to juggle." },
+      { "id": "noah", "name": "Noah", "gender": "male", "birthday": "2016-03-22", "livesIn": "Harbor Town", "funFacts": "Collects seashells." },
+      { "id": "jo", "name": "Jo", "relationshipLabel": "Family friend", "livesIn": "Next door", "funFacts": "Tells the silliest jokes." }
+    ],
+    "relationships": [
+      { "id": "rel-rose-anna", "type": "parent", "parentId": "rose", "childId": "anna" },
+      { "id": "rel-sam-anna", "type": "parent", "parentId": "sam", "childId": "anna" },
+      { "id": "rel-rose-ben", "type": "parent", "parentId": "rose", "childId": "ben" },
+      { "id": "rel-sam-ben", "type": "parent", "parentId": "sam", "childId": "ben" },
+      { "id": "rel-anna-maya", "type": "parent", "parentId": "anna", "childId": "maya" },
+      { "id": "rel-tom-maya", "type": "parent", "parentId": "tom", "childId": "maya" },
+      { "id": "rel-anna-leo", "type": "parent", "parentId": "anna", "childId": "leo" },
+      { "id": "rel-david-leo", "type": "parent", "parentId": "david", "childId": "leo" },
+      { "id": "rel-david-zoe", "type": "parent", "parentId": "david", "childId": "zoe" },
+      { "id": "rel-ben-noah", "type": "parent", "parentId": "ben", "childId": "noah" },
+      { "id": "rel-priya-noah", "type": "parent", "parentId": "priya", "childId": "noah" },
+      { "id": "rel-rose-sam", "type": "partner", "a": "rose", "b": "sam", "status": "current" },
+      { "id": "rel-anna-david", "type": "partner", "a": "anna", "b": "david", "status": "current" },
+      { "id": "rel-tom-anna", "type": "partner", "a": "tom", "b": "anna", "status": "separated" },
+      { "id": "rel-ben-priya", "type": "partner", "a": "ben", "b": "priya", "status": "current" },
+      { "id": "rel-anna-ben", "type": "sibling", "a": "anna", "b": "ben", "kind": "full" },
+      { "id": "rel-maya-leo", "type": "sibling", "a": "maya", "b": "leo", "kind": "half" },
+      { "id": "rel-maya-zoe", "type": "sibling", "a": "maya", "b": "zoe", "kind": "step" }
+    ],
+    "groups": [
+      { "id": "group-ours", "name": "Our Family", "color": "#a8c5b5", "memberIds": ["anna", "david", "maya", "leo", "zoe"] },
+      { "id": "group-extended", "name": "Extended Family", "color": "#a9bfd9", "memberIds": ["rose", "sam", "ben", "priya", "noah"] },
+      { "id": "group-choice", "name": "Family of Choice", "color": "#e3bfa5", "memberIds": ["jo", "maya"] }
+    ]
+  },
+  "canvas": {
+    "people": {
+      "rose": { "x": 640, "y": 0 },
+      "sam": { "x": 860, "y": 0 },
+      "tom": { "x": -60, "y": 260 },
+      "anna": { "x": 260, "y": 260 },
+      "david": { "x": 500, "y": 260 },
+      "ben": { "x": 860, "y": 260 },
+      "priya": { "x": 1100, "y": 260 },
+      "maya": { "x": 140, "y": 540 },
+      "leo": { "x": 380, "y": 540 },
+      "zoe": { "x": 620, "y": 540 },
+      "noah": { "x": 980, "y": 540 },
+      "jo": { "x": -120, "y": 600 }
+    },
+    "groups": {
+      "group-ours": { "x": 100, "y": 200, "width": 740, "height": 560 },
+      "group-extended": { "x": 610, "y": -80, "width": 720, "height": 800 },
+      "group-choice": { "x": -170, "y": 470, "width": 520, "height": 350 }
+    }
+  }
+}

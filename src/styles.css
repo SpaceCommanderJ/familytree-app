@@ -1,0 +1,997 @@
+:root {
+  --bg: #f7f4ee;
+  --surface: #ffffff;
+  --text: #3d4348;
+  --muted: #656c72;
+  --line: #ddd7cc;
+  --accent: #47705f;
+  --danger: #9c4a40;
+
+  color-scheme: light;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Buttons and boxes */
+
+.button {
+  min-height: 48px;
+  padding: 8px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--accent);
+}
+
+.button:is(:disabled, [aria-disabled='true']) {
+  cursor: default;
+  border-color: var(--line);
+  opacity: 0.45;
+}
+
+.button.primary {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.button.danger {
+  color: #ffffff;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.button.quiet {
+  color: var(--muted);
+  background: transparent;
+}
+
+:is(button, input, textarea):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Toolbar */
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 2px solid var(--line);
+}
+
+.toolbar-gap {
+  width: 12px;
+}
+
+.button.who {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button.who.on {
+  border-color: var(--accent);
+}
+
+.who-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.who-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 10px 6px;
+  font: inherit;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.who-choice:hover,
+.who-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.who-choice .avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 30px;
+}
+
+.view-menu {
+  position: relative;
+}
+
+.view-menu > [aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.view-box {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 96px);
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 4px 16px rgb(61 67 72 / 20%);
+}
+
+.toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.toggles .button {
+  padding-inline: 12px;
+}
+
+.field-note {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.guide-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1001; /* above the bubbles */
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  stroke: #d0552f;
+}
+
+.hidden-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hidden-people .button {
+  overflow-wrap: anywhere;
+}
+
+.shown-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 34px;
+  box-shadow: 0 4px 16px rgb(61 67 72 / 20%);
+  transform: translateX(-50%);
+}
+
+.shown-bar .button {
+  flex-shrink: 0;
+}
+
+/* Messages */
+
+.notice {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  max-width: min(720px, calc(100vw - 32px));
+  padding: 10px 10px 10px 22px;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 24px;
+  box-shadow: 0 4px 16px rgb(61 67 72 / 20%);
+  transform: translateX(-50%);
+}
+
+.notice.problem {
+  border-color: var(--danger);
+}
+
+.empty-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 24px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Bubbles */
+
+.person-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 160px;
+  text-align: center;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 124px;
+  height: 124px;
+  font-size: 52px;
+  font-weight: 600;
+  color: var(--text);
+  border: 5px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(61 67 72 / 18%);
+  object-fit: cover;
+}
+
+/* A photo with its color around it. The white edge outside the ring still turns green when someone is chosen. */
+.avatar.ringed {
+  padding: 8px;
+}
+
+.ringed img {
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.person-node.selected .avatar,
+.react-flow__node:focus-visible .avatar {
+  border-color: var(--accent);
+}
+
+.react-flow__node:focus-visible {
+  outline: none;
+}
+
+.person-name {
+  display: -webkit-box;
+  max-width: 100%;
+  padding: 2px 14px;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: 0 1px 4px rgb(61 67 72 / 18%);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.person-label {
+  max-width: 100%;
+  margin-top: 2px;
+  padding: 0 8px;
+  overflow: hidden;
+  color: var(--muted);
+  background: var(--bg); /* keeps the text readable over lines */
+  border-radius: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Whichever label comes first tucks over the edge of the photo. */
+.avatar + :is(.person-name, .person-label) {
+  margin-top: -12px;
+}
+
+.avatar + .person-label {
+  padding: 2px 14px;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: 0 1px 4px rgb(61 67 72 / 18%);
+}
+
+.kin-tag {
+  max-width: 100%;
+  margin-top: 3px;
+  padding: 2px 12px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+  background: var(--accent);
+  border-radius: 14px;
+}
+
+.group-dots {
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.group-dot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background: var(--group);
+  border: 2px solid var(--group-edge);
+  border-radius: 50%;
+}
+
+/* Groups */
+
+.group-dot,
+.group-circle,
+.group-outline,
+.group-name,
+.choice-circle,
+.swatch {
+  --group-edge: color-mix(in srgb, var(--group) 70%, #2b3238);
+}
+
+.group-circle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--group) 34%, transparent);
+  border: 3px solid var(--group);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.group-circle.selected {
+  border-color: var(--group-edge);
+}
+
+.group-outline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  fill: color-mix(in srgb, var(--group) 34%, transparent);
+  stroke: var(--group);
+  stroke-width: 3;
+}
+
+.group-outline.selected {
+  stroke: var(--group-edge);
+}
+
+.react-flow__node-familyGroup {
+  pointer-events: none !important; /* React Flow sets this on the element */
+}
+
+.react-flow__node-familyGroup :is(.group-name, .react-flow__resize-control) {
+  pointer-events: auto;
+}
+
+.group-name {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  max-width: 90%;
+  padding: 8px 22px;
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--group) 55%, white);
+  border: 3px solid var(--group-edge);
+  border-radius: 999px;
+  cursor: grab;
+  transform: translate(-50%, -50%);
+}
+
+.react-flow__node-familyGroup:focus-visible .group-name {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.react-flow__resize-control.handle {
+  width: 28px;
+  height: 28px;
+  background: var(--surface);
+  border: 4px solid var(--accent);
+  border-radius: 50%;
+}
+
+.react-flow__resize-control.line {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+.choice-circle {
+  width: 30px;
+  height: 30px;
+  background: color-mix(in srgb, var(--group) 50%, white);
+  border: 3px solid var(--group-edge);
+  border-radius: 50%;
+}
+
+.swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.swatch {
+  width: 46px;
+  height: 46px;
+  background: var(--group);
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.member-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 6px 14px;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.member-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.member-tick {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: #ffffff;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+.member-toggle[aria-pressed='true'] .member-tick {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.row.centered {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Connecting people */
+
+.shared-stem {
+  pointer-events: none;
+}
+
+.react-flow__handle.drop-area {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 24px;
+  transform: none;
+}
+
+.react-flow__handle.drop-area.valid {
+  background: rgb(71 112 95 / 20%);
+}
+
+.react-flow__handle.link-knob {
+  top: -4px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  color: #ffffff;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  opacity: 0;
+  transform: none;
+  transition: opacity 120ms;
+}
+
+.link-knob svg {
+  pointer-events: none;
+}
+
+.react-flow__node:hover .link-knob,
+.react-flow__node:focus-visible .link-knob,
+.person-node.selected .link-knob,
+.link-knob.connectingfrom {
+  opacity: 1;
+}
+
+.react-flow {
+  --xy-connectionline-stroke: var(--accent);
+  --xy-connectionline-stroke-width: 5;
+}
+
+.react-flow__edge {
+  cursor: pointer;
+}
+
+.react-flow__edge:is(:hover, :focus-visible) .react-flow__edge-path {
+  stroke-width: 8 !important; /* the normal width is set on the element */
+}
+
+.legend {
+  padding: 10px 20px;
+  font-size: 16px;
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+}
+
+.legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend .color-key {
+  margin-bottom: 8px;
+}
+
+.color-chip {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgb(61 67 72 / 35%);
+  border-radius: 50%;
+}
+
+.legend li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.line-sample {
+  flex-shrink: 0;
+}
+
+.modal {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 24px);
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 28px;
+}
+
+.modal::backdrop {
+  background: rgb(61 67 72 / 40%);
+}
+
+.modal-box {
+  padding: 20px 24px 24px;
+}
+
+.modal h2 {
+  margin: 8px 0 14px;
+  font-size: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.picker-people {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.picker-people .avatar {
+  width: 76px;
+  height: 76px;
+  font-size: 32px;
+}
+
+.modal-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.modal-choice {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 50px;
+  padding: 6px 18px;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.modal-choice:hover:enabled,
+.modal-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.modal-choice[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.modal-choice:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.modal-note {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+/* Choosing a photo */
+
+.crop-area {
+  position: relative;
+  height: 310px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: #ffffff; /* see-through pictures are saved on white */
+  border-radius: 18px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.crop-area:active {
+  cursor: grabbing;
+}
+
+.crop-area:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.crop-area img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 0 0;
+}
+
+/* The same white edge as a bubble, around the part that is kept. */
+.crop-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: content-box;
+  border: 11px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px rgb(61 67 72 / 60%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.crop-area + .modal-note {
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.crop-zoom {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.crop-zoom input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.crop-zoom input::-webkit-slider-runnable-track {
+  height: 12px;
+  background: var(--line);
+  border-radius: 6px;
+}
+
+.crop-zoom input::-moz-range-track {
+  height: 12px;
+  background: var(--line);
+  border-radius: 6px;
+}
+
+.crop-zoom input::-webkit-slider-thumb {
+  width: 36px;
+  height: 36px;
+  margin-top: -12px;
+  appearance: none;
+  background: var(--accent);
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(61 67 72 / 40%);
+}
+
+.crop-zoom input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(61 67 72 / 40%);
+}
+
+/* Zoom buttons */
+
+.react-flow__controls {
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.react-flow__controls-button {
+  width: 48px;
+  height: 48px;
+}
+
+.react-flow__controls-button svg {
+  max-width: 18px;
+  max-height: 18px;
+}
+
+/* Side panel */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 360px;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 2px solid var(--line);
+}
+
+.panel-header {
+  position: sticky;
+  top: -20px; /* cancels the panel's padding */
+  z-index: 1;
+  display: flex;
+  margin: -20px -20px 0;
+  padding: 20px 20px 8px;
+  background: var(--surface);
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.panel-header h2 {
+  min-width: 0;
+  margin: 8px 0 0;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+.button.close {
+  flex-shrink: 0;
+  width: 48px;
+  padding: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+  border: 0;
+}
+
+.field legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.field :is(input:not([type='radio']), textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  resize: vertical;
+}
+
+.choices {
+  display: flex;
+  gap: 8px;
+}
+
+.choices.wrapped {
+  flex-wrap: wrap;
+}
+
+.choices.wrapped .choice {
+  flex: 1 0 45%;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 4px;
+  font-weight: 400;
+  text-align: center;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  font-weight: 600;
+  border-color: var(--accent);
+}
+
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photo-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.photo-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint {
+  margin: 0;
+  font-weight: 400;
+  color: var(--danger);
+}
+
+.confirm p {
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
